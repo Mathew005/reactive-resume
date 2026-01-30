@@ -58,7 +58,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				{ title },
 				{ charSet: "UTF-8" },
 				{ name: "description", content: description },
-				{ name: "viewport", content: "width=device-width, initial-scale=1" },
+				{ name: "viewport", content: "width=device-width, initial-scale=1, interactive-widget=resizes-content" },
 				// Twitter Tags
 				{ property: "twitter:image", content: `${appUrl}/opengraph/banner.jpg` },
 				{ property: "twitter:card", content: "summary_large_image" },

@@ -53,7 +53,15 @@ function DialogContent({ className, children, ...props }: DialogContentProps) {
 			<DialogOverlay />
 			<DialogContentPrimitive
 				className={cn(
-					"fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-lg border bg-background p-6 shadow-lg sm:max-w-2xl 2xl:max-w-4xl",
+					// Base positioning
+					"fixed left-[50%] z-50 translate-x-[-50%] w-full max-w-[calc(100%-2rem)]",
+					// Mobile: position near top, use dynamic viewport height
+					"top-4 max-h-[calc(100dvh-2rem)]",
+					// Desktop: center vertically
+					"sm:top-[50%] sm:translate-y-[-50%] sm:max-h-[calc(100%-2rem)]",
+					// Common styles
+					"grid gap-4 overflow-y-auto rounded-lg border bg-background p-6 shadow-lg",
+					"sm:max-w-2xl 2xl:max-w-4xl",
 					className,
 				)}
 				{...props}
@@ -63,6 +71,7 @@ function DialogContent({ className, children, ...props }: DialogContentProps) {
 		</DialogPortalPrimitive>
 	);
 }
+
 
 type DialogHeaderProps = DialogHeaderPrimitiveProps;
 

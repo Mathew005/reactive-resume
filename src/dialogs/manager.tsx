@@ -10,6 +10,7 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog } from "@/components/ui/dialog";
+import { useKeyboardAdjust } from "@/hooks/use-keyboard-adjust";
 import { CreateApiKeyDialog } from "./api-key/create";
 import { ChangePasswordDialog } from "./auth/change-password";
 import { DisableTwoFactorDialog } from "./auth/disable-two-factor";
@@ -34,6 +35,9 @@ import { useDialogStore } from "./store";
 
 export function DialogManager() {
 	const { open, activeDialog, onOpenChange, pendingBackAction, confirmDiscard, cancelDiscard } = useDialogStore();
+
+	// Enable auto-scroll for focused inputs on mobile when keyboard opens
+	useKeyboardAdjust();
 
 	const dialogContent = match(activeDialog)
 		.with({ type: "auth.change-password" }, () => <ChangePasswordDialog />)
