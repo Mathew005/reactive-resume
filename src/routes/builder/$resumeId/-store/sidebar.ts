@@ -70,10 +70,23 @@ export function useBuilderSidebar<T = UseBuilderSidebarReturn>(selector?: (build
 
 			const shouldExpand = forceState === undefined ? sidebar.isCollapsed() : forceState;
 
-			if (shouldExpand) sidebar.resize(expandSize);
-			else sidebar.collapse();
+			if (shouldExpand) {
+				sidebar.resize(expandSize);
+				
+				// On mobile, push a history state so back button closes sidebar
+				if (isMobile) {
+					window.history.pushState({ sidebarOpen: true }, "");
+				}
+			} else {
+				sidebar.collapse();
+				
+				// On mobile, if we're manually closing and there's a sidebar state, go back
+				if (isMobile && window.history.state?.sidebarOpen) {
+					window.history.back();
+				}
+			}
 		},
-		[expandSize],
+		[expandSize, isMobile],
 	);
 
 	const state = useMemo(() => {

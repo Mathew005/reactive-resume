@@ -86,6 +86,30 @@ function BuilderLayout({ initialLayout, ...props }: BuilderLayoutProps) {
 		setRightSidebar(rightSidebarRef);
 	}, [leftSidebarRef, rightSidebarRef, setLeftSidebar, setRightSidebar]);
 
+	// Handle back button on mobile to close sidebar instead of navigation
+	useEffect(() => {
+		if (!isMobile) return;
+
+		const handlePopState = (event: PopStateEvent) => {
+			// If the back event was from a sidebar state, close the sidebars
+			if (event.state?.sidebarOpen !== true) {
+				const leftSidebar = leftSidebarRef?.current;
+				const rightSidebar = rightSidebarRef?.current;
+
+				// Close any expanded sidebar
+				if (leftSidebar && !leftSidebar.isCollapsed()) {
+					leftSidebar.collapse();
+				}
+				if (rightSidebar && !rightSidebar.isCollapsed()) {
+					rightSidebar.collapse();
+				}
+			}
+		};
+
+		window.addEventListener("popstate", handlePopState);
+		return () => window.removeEventListener("popstate", handlePopState);
+	}, [isMobile, leftSidebarRef, rightSidebarRef]);
+
 	const leftSidebarSize = isMobile ? 0 : initialLayout.left;
 	const rightSidebarSize = isMobile ? 0 : initialLayout.right;
 	const artboardSize = isMobile ? 100 : initialLayout.artboard;
