@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import type { DialogProps } from "@/dialogs/store";
 import { useDialogStore } from "@/dialogs/store";
+import { useDialogFormState } from "@/hooks/use-dialog-form-state";
 import { referenceItemSchema } from "@/schema/resume/data";
 import { generateId } from "@/utils/string";
 
@@ -35,6 +36,8 @@ export function CreateReferenceDialog({ data }: DialogProps<"resume.sections.ref
 			description: data?.item?.description ?? "",
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
@@ -93,6 +96,8 @@ export function UpdateReferenceDialog({ data }: DialogProps<"resume.sections.ref
 			description: data.item.description,
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {

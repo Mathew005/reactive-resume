@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import type { DialogProps } from "@/dialogs/store";
 import { useDialogStore } from "@/dialogs/store";
+import { useDialogFormState } from "@/hooks/use-dialog-form-state";
 import { customSectionSchema, type SectionType } from "@/schema/resume/data";
 import { generateId } from "@/utils/string";
 
@@ -47,6 +48,8 @@ export function CreateCustomSectionDialog({ data }: DialogProps<"resume.sections
 			items: data?.items ?? [],
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
@@ -103,6 +106,8 @@ export function UpdateCustomSectionDialog({ data }: DialogProps<"resume.sections
 			items: data.items,
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {

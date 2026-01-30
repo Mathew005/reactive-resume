@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import type { DialogProps } from "@/dialogs/store";
 import { useDialogStore } from "@/dialogs/store";
+import { useDialogFormState } from "@/hooks/use-dialog-form-state";
 import { experienceItemSchema } from "@/schema/resume/data";
 import { generateId } from "@/utils/string";
 
@@ -36,6 +37,9 @@ export function CreateExperienceDialog({ data }: DialogProps<"resume.sections.ex
 			description: data?.item?.description ?? "",
 		},
 	});
+
+	// Track form state for back button handling
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
@@ -95,6 +99,9 @@ export function UpdateExperienceDialog({ data }: DialogProps<"resume.sections.ex
 			description: data.item.description,
 		},
 	});
+
+	// Track form state for back button handling
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {

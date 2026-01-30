@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import type { DialogProps } from "@/dialogs/store";
 import { useDialogStore } from "@/dialogs/store";
+import { useDialogFormState } from "@/hooks/use-dialog-form-state";
 import { certificationItemSchema } from "@/schema/resume/data";
 import { generateId } from "@/utils/string";
 
@@ -35,6 +36,8 @@ export function CreateCertificationDialog({ data }: DialogProps<"resume.sections
 			description: data?.item?.description ?? "",
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
@@ -93,6 +96,8 @@ export function UpdateCertificationDialog({ data }: DialogProps<"resume.sections
 			description: data.item.description,
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {

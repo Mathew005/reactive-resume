@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import type { DialogProps } from "@/dialogs/store";
 import { useDialogStore } from "@/dialogs/store";
+import { useDialogFormState } from "@/hooks/use-dialog-form-state";
 import { educationItemSchema } from "@/schema/resume/data";
 import { generateId } from "@/utils/string";
 
@@ -38,6 +39,8 @@ export function CreateEducationDialog({ data }: DialogProps<"resume.sections.edu
 			description: data?.item?.description ?? "",
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
@@ -99,6 +102,8 @@ export function UpdateEducationDialog({ data }: DialogProps<"resume.sections.edu
 			description: data.item.description,
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {

@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import { type DialogProps, useDialogStore } from "@/dialogs/store";
+import { useDialogFormState } from "@/hooks/use-dialog-form-state";
 import { profileItemSchema } from "@/schema/resume/data";
 import { generateId } from "@/utils/string";
 import { cn } from "@/utils/style";
@@ -36,6 +37,8 @@ export function CreateProfileDialog({ data }: DialogProps<"resume.sections.profi
 			website: data?.item?.website ?? { url: "", label: "" },
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
@@ -93,6 +96,8 @@ export function UpdateProfileDialog({ data }: DialogProps<"resume.sections.profi
 			website: data.item.website,
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {

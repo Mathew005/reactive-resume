@@ -1,4 +1,14 @@
 import { match } from "ts-pattern";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { CreateApiKeyDialog } from "./api-key/create";
 import { ChangePasswordDialog } from "./auth/change-password";
@@ -23,7 +33,7 @@ import { TemplateGalleryDialog } from "./resume/template/gallery";
 import { useDialogStore } from "./store";
 
 export function DialogManager() {
-	const { open, activeDialog, onOpenChange } = useDialogStore();
+	const { open, activeDialog, onOpenChange, pendingBackAction, confirmDiscard, cancelDiscard } = useDialogStore();
 
 	const dialogContent = match(activeDialog)
 		.with({ type: "auth.change-password" }, () => <ChangePasswordDialog />)
@@ -64,8 +74,27 @@ export function DialogManager() {
 		.otherwise(() => null);
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			{dialogContent}
-		</Dialog>
+		<>
+			<Dialog open={open} onOpenChange={onOpenChange}>
+				{dialogContent}
+			</Dialog>
+
+			{/* Confirmation dialog for unsaved changes on mobile back button */}
+			<AlertDialog open={pendingBackAction}>
+				<AlertDialogContent transition={{ duration: 0.15 }}>
+					<AlertDialogHeader>
+						<AlertDialogTitle>Unsaved Changes</AlertDialogTitle>
+						<AlertDialogDescription>
+							You have unsaved changes. Do you want to discard them?
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel onClick={cancelDiscard}>Keep Editing</AlertDialogCancel>
+						<AlertDialogAction onClick={confirmDiscard}>Discard</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+		</>
 	);
 }
+

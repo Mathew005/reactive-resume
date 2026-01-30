@@ -151,12 +151,18 @@ export type DialogProps<T extends DialogType> = DialogPropsData<T>;
 interface DialogStoreState {
 	open: boolean;
 	activeDialog: DialogSchema | null;
+	hasUnsavedChanges: boolean;
+	pendingBackAction: boolean;
 }
 
 interface DialogStoreActions {
 	onOpenChange: (open: boolean) => void;
 	openDialog: <T extends DialogType>(type: T, data: DialogData<T>) => void;
 	closeDialog: () => void;
+	setHasUnsavedChanges: (hasChanges: boolean) => void;
+	setPendingBackAction: (pending: boolean) => void;
+	confirmDiscard: () => void;
+	cancelDiscard: () => void;
 }
 
 type DialogStore = DialogStoreState & DialogStoreActions;
@@ -164,12 +170,14 @@ type DialogStore = DialogStoreState & DialogStoreActions;
 export const useDialogStore = create<DialogStore>((set) => ({
 	open: false,
 	activeDialog: null,
+	hasUnsavedChanges: false,
+	pendingBackAction: false,
 	onOpenChange: (open) => {
 		set({ open });
 
 		if (!open) {
 			setTimeout(() => {
-				set({ activeDialog: null });
+				set({ activeDialog: null, hasUnsavedChanges: false, pendingBackAction: false });
 			}, 300);
 		}
 	},
@@ -177,11 +185,27 @@ export const useDialogStore = create<DialogStore>((set) => ({
 		set({
 			open: true,
 			activeDialog: { type, data } as DialogSchema,
+			hasUnsavedChanges: false,
+			pendingBackAction: false,
 		}),
 	closeDialog: () => {
 		set({ open: false });
 		setTimeout(() => {
-			set({ activeDialog: null });
+			set({ activeDialog: null, hasUnsavedChanges: false, pendingBackAction: false });
 		}, 300);
 	},
+	setHasUnsavedChanges: (hasChanges) => set({ hasUnsavedChanges: hasChanges }),
+	setPendingBackAction: (pending) => set({ pendingBackAction: pending }),
+	confirmDiscard: () => {
+		set({ pendingBackAction: false, open: false });
+		setTimeout(() => {
+			set({ activeDialog: null, hasUnsavedChanges: false });
+		}, 300);
+	},
+	cancelDiscard: () => {
+		set({ pendingBackAction: false });
+		// Re-push history state since user wants to stay
+		window.history.pushState({ dialogOpen: true }, "");
+	},
 }));
+

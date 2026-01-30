@@ -1,7 +1,8 @@
 import { AnimatePresence, type HTMLMotionProps, motion } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import type * as React from "react";
+import * as React from "react";
 import { useControlledState } from "@/hooks/use-controlled-state";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getStrictContext } from "@/utils/get-strict-context";
 
 type DialogContextType = {
@@ -14,11 +15,55 @@ const [DialogProvider, useDialog] = getStrictContext<DialogContextType>("DialogC
 type DialogProps = React.ComponentProps<typeof DialogPrimitive.Root>;
 
 function Dialog(props: DialogProps) {
+	const isMobile = useIsMobile();
 	const [isOpen, setIsOpen] = useControlledState({
 		value: props?.open,
 		defaultValue: props?.defaultOpen,
 		onChange: props?.onOpenChange,
 	});
+
+	const pushedStateRef = React.useRef(false);
+
+	// Handle history state for mobile back button
+	React.useEffect(() => {
+		if (!isMobile) return;
+
+		if (isOpen) {
+			// Push history state when dialog opens
+			window.history.pushState({ dialogOpen: true }, "");
+			pushedStateRef.current = true;
+
+			// Listen for back button
+			const handlePopState = async (event: PopStateEvent) => {
+				if (event.state?.dialogOpen !== true) {
+					// Back button was pressed
+					// Check if there are unsaved changes from the dialog store
+					const store = await import("@/dialogs/store").then((m) => m.useDialogStore.getState());
+
+					if (store.hasUnsavedChanges) {
+						// Show confirmation dialog (will re-push state if canceled)
+						store.setPendingBackAction(true);
+					} else {
+						// No unsaved changes, close immediately
+						pushedStateRef.current = false;
+						setIsOpen(false);
+					}
+				}
+			};
+
+			window.addEventListener("popstate", handlePopState);
+			return () => {
+				window.removeEventListener("popstate", handlePopState);
+			};
+		} else {
+			// Dialog is closing - clean up history state if we pushed one
+			if (pushedStateRef.current && window.history.state?.dialogOpen) {
+				pushedStateRef.current = false;
+				// Use replaceState instead of back() to avoid navigation issues
+				window.history.replaceState(null, "");
+			}
+		}
+	}, [isOpen, isMobile, setIsOpen]);
 
 	return (
 		<DialogProvider value={{ isOpen, setIsOpen }}>

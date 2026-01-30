@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import type { DialogProps } from "@/dialogs/store";
 import { useDialogStore } from "@/dialogs/store";
+import { useDialogFormState } from "@/hooks/use-dialog-form-state";
 import { languageItemSchema } from "@/schema/resume/data";
 import { generateId } from "@/utils/string";
 
@@ -33,6 +34,8 @@ export function CreateLanguageDialog({ data }: DialogProps<"resume.sections.lang
 			level: data?.item?.level ?? 0,
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
@@ -89,6 +92,8 @@ export function UpdateLanguageDialog({ data }: DialogProps<"resume.sections.lang
 			level: data.item.level,
 		},
 	});
+
+	useDialogFormState(form);
 
 	const onSubmit = (formData: FormValues) => {
 		updateResumeData((draft) => {
